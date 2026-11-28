@@ -504,7 +504,7 @@ public partial class OptiScalerService
                 }
 
                 var bytes = await dlResp.Content.ReadAsByteArrayAsync();
-                await File.WriteAllBytesAsync(stagedAsiPath, bytes);
+                await FileHelper.WriteBytesAtomicAsync(stagedAsiPath, bytes); // temp file + move: never a cut-off staged file
                 CrashReporter.Log($"[OptiScalerService.EnsureOptiPatcherStagingAsync] Downloaded {bytes.Length} bytes");
             }
             catch (Exception ex)
@@ -525,38 +525,7 @@ public partial class OptiScalerService
             }
 
             // ── 6. Auto-deploy to all games that have OptiPatcher installed ──
-            // Silently copy the new .asi to every game's plugins/ folder.
-            try
-            {
-                var records = LoadAllRecords()
-                    .Where(r => !string.IsNullOrEmpty(r.InstallPath))
-                    .ToList();
-                int deployed = 0;
-                foreach (var rec in records)
-                {
-                    MoveOptiPatcherToPluginsDir(rec.InstallPath); // older RHI put it where OptiScaler 10 never looks
-                    var pluginsDir = GetPluginsDir(rec.InstallPath);
-                    var destAsi = Path.Combine(pluginsDir, OptiPatcherFileName);
-                    if (File.Exists(destAsi))
-                    {
-                        try
-                        {
-                            File.Copy(stagedAsiPath, destAsi, overwrite: true);
-                            deployed++;
-                        }
-                        catch (Exception ex)
-                        {
-                            CrashReporter.Log($"[OptiScalerService.EnsureOptiPatcherStagingAsync] Auto-deploy failed for '{rec.GameName}' — {ex.Message}");
-                        }
-                    }
-                }
-                if (deployed > 0)
-                    CrashReporter.Log($"[OptiScalerService.EnsureOptiPatcherStagingAsync] Auto-deployed OptiPatcher to {deployed} game(s)");
-            }
-            catch (Exception ex)
-            {
-                CrashReporter.Log($"[OptiScalerService.EnsureOptiPatcherStagingAsync] Auto-deploy pass failed — {ex.Message}");
-            }
+            SyncOptiPatcherToGames();
 
             progress?.Report(("OptiPatcher staging ready", 100));
             CrashReporter.Log("[OptiScalerService.EnsureOptiPatcherStagingAsync] Staging complete");
@@ -573,6 +542,59 @@ public partial class OptiScalerService
         {
             CrashReporter.Log($"[OptiScalerService.EnsureOptiPatcherStagingAsync] Unexpected error — {ex.Message}");
         }
+    }
+
+    /// <inheritdoc/>
+    public Func<IReadOnlyCollection<string>?>? HiddenGamePathsProvider { get; set; }
+
+    /// <summary>
+    /// Copies the staged OptiPatcher.asi into every OptiScaler game that already has it, where the game's copy
+    /// differs from staging (size or modified time; File.Copy keeps the time, so RHI's own copies match).
+    /// Runs after a download and on every update check, so a game that was running during an update gets
+    /// it later. Hidden games are left alone; a game where the user removed it keeps it removed.
+    /// Returns how many games got the new file.
+    /// </summary>
+    public int SyncOptiPatcherToGames()
+    {
+        var stagedAsiPath = Path.Combine(OptiPatcherStagingDir, OptiPatcherFileName);
+        if (!File.Exists(stagedAsiPath)) return 0;
+        int deployed = 0;
+        try
+        {
+            var staged = new FileInfo(stagedAsiPath);
+            // Provider set but couldn't say which games are hidden: skip this pass (the next check retries)
+            var hidden = HiddenGamePathsProvider == null ? Array.Empty<string>() : HiddenGamePathsProvider();
+            if (hidden == null) return 0;
+            var records = LoadAllRecords()
+                .Where(r => !string.IsNullOrEmpty(r.InstallPath))
+                .ToList();
+            foreach (var rec in records)
+            {
+                if (hidden.Any(h => RecordRename.SamePath(h, rec.InstallPath)))
+                    continue; // hidden games are left alone
+                MoveOptiPatcherToPluginsDir(rec.InstallPath); // older RHI put it where OptiScaler 10 never looks
+                var destAsi = Path.Combine(GetPluginsDir(rec.InstallPath), OptiPatcherFileName);
+                if (!File.Exists(destAsi)) continue; // not installed there (or removed by the user)
+                try
+                {
+                    var dest = new FileInfo(destAsi);
+                    if (dest.Length == staged.Length && dest.LastWriteTimeUtc == staged.LastWriteTimeUtc) continue;
+                    File.Copy(stagedAsiPath, destAsi, overwrite: true);
+                    deployed++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    CrashReporter.Log($"[OptiScalerService.SyncOptiPatcherToGames] Copy failed for '{rec.GameName}' (retried next check) — {ex.Message}");
+                }
+            }
+            if (deployed > 0)
+                CrashReporter.Log($"[OptiScalerService.SyncOptiPatcherToGames] Deployed OptiPatcher to {deployed} game(s)");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            CrashReporter.Log($"[OptiScalerService.SyncOptiPatcherToGames] Pass failed — {ex.Message}");
+        }
+        return deployed;
     }
 
     /// <summary>
@@ -1451,8 +1473,24 @@ public partial class OptiScalerService
 
     // ── DLSS NR variant staging ───────────────────────────────────────────────
 
+    // One download at a time: the startup staging task, Refresh, Update All and an install can all call this.
+    // A second caller waits, then finds the build already staged and returns.
+    private readonly SemaphoreSlim _dlssNrStagingLock = new(1, 1);
+
     /// <inheritdoc />
     public async Task EnsureDlssNrStagingAsync(IProgress<(string message, double percent)>? progress = null)
+    {
+        if (!_dlssNrStagingLock.Wait(0))
+        {
+            CrashReporter.Log("[OptiScalerService.EnsureDlssNrStagingAsync] Another download is running — waiting for it");
+            progress?.Report(("Waiting for the OptiScaler DLSS NR download already running...", 5));
+            await _dlssNrStagingLock.WaitAsync().ConfigureAwait(false);
+        }
+        try { await EnsureDlssNrStagingAsyncCoreAsync(progress).ConfigureAwait(false); }
+        finally { _dlssNrStagingLock.Release(); }
+    }
+
+    private async Task EnsureDlssNrStagingAsyncCoreAsync(IProgress<(string message, double percent)>? progress)
     {
         var previousStagedVersion = StagedVersionDlssNr; // for Update History
         try
@@ -1503,17 +1541,23 @@ public partial class OptiScalerService
                     tagName = raw.TrimStart('v');
                 }
 
+                // Pick the OptiScaler build: prefer the "-rtx40-mfg" zip (the pinned-release path does too),
+                // else any zip with "OptiScaler" in the name. Upstream also ships unrelated zips in the same
+                // release (e.g. "display-filter-v0.9.0-preview.zip", listed first since v0.10.0), so never
+                // fall back to an arbitrary zip: it would be downloaded (~1 GB) and rejected on every launch.
                 if (firstRelease.TryGetProperty("assets", out var assets))
+                {
+                    int bestScore = 0;
                     foreach (var asset in assets.EnumerateArray())
                     {
-                        var name = asset.GetProperty("name").GetString() ?? "";
-                        if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-                        {
-                            assetName = name;
-                            downloadUrl = asset.GetProperty("browser_download_url").GetString();
-                            break;
-                        }
+                        var name = asset.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                        var url  = asset.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
+                        if (url == null || !name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                        int score = name.EndsWith("-rtx40-mfg.zip", StringComparison.OrdinalIgnoreCase) ? 2
+                                  : name.Contains("OptiScaler", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+                        if (score > bestScore) { bestScore = score; assetName = name; downloadUrl = url; }
                     }
+                }
             }
             catch (Exception ex)
             {
@@ -1668,26 +1712,26 @@ public partial class OptiScalerService
         }
     }
 
-    /// <inheritdoc />
-    public void ClearDlssNrStaging()
-    {
-        RememberClearedVersion("DlssNr", StagedVersionDlssNr);
-        try
-        {
-            if (Directory.Exists(DlssNrStagingDir))
-                Directory.Delete(DlssNrStagingDir, true);
-            CrashReporter.Log("[OptiScalerService.ClearDlssNrStaging] DLSS NR staging folder cleared");
-        }
-        catch (Exception ex)
-        {
-            CrashReporter.Log($"[OptiScalerService.ClearDlssNrStaging] Failed — {ex.Message}");
-        }
-    }
-
     // ── F5 DLSSNR variant staging ─────────────────────────────────────────────
+
+    // One download at a time: the startup staging task, Refresh, Update All and an install can all call this.
+    // A second caller waits, then finds the build already staged and returns.
+    private readonly SemaphoreSlim _f5StagingLock = new(1, 1);
 
     /// <inheritdoc />
     public async Task EnsureF5StagingAsync(IProgress<(string message, double percent)>? progress = null)
+    {
+        if (!_f5StagingLock.Wait(0))
+        {
+            CrashReporter.Log("[OptiScalerService.EnsureF5StagingAsync] Another download is running — waiting for it");
+            progress?.Report(("Waiting for the OptiScaler F5 DLSSNR download already running...", 5));
+            await _f5StagingLock.WaitAsync().ConfigureAwait(false);
+        }
+        try { await EnsureF5StagingAsyncCoreAsync(progress).ConfigureAwait(false); }
+        finally { _f5StagingLock.Release(); }
+    }
+
+    private async Task EnsureF5StagingAsyncCoreAsync(IProgress<(string message, double percent)>? progress)
     {
         var previousStagedVersion = StagedVersionF5; // for Update History
         try
@@ -1871,22 +1915,6 @@ public partial class OptiScalerService
         catch (Exception ex)
         {
             CrashReporter.Log($"[OptiScalerService.CheckForF5UpdateAsync] Failed — {ex.Message}");
-        }
-    }
-
-    /// <inheritdoc />
-    public void ClearF5Staging()
-    {
-        RememberClearedVersion("F5", StagedVersionF5);
-        try
-        {
-            if (Directory.Exists(F5StagingDir))
-                Directory.Delete(F5StagingDir, true);
-            CrashReporter.Log("[OptiScalerService.ClearF5Staging] F5 staging folder cleared");
-        }
-        catch (Exception ex)
-        {
-            CrashReporter.Log($"[OptiScalerService.ClearF5Staging] Failed — {ex.Message}");
         }
     }
 

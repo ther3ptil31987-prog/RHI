@@ -61,8 +61,6 @@ public partial class MainViewModel : ObservableObject
     public IAddonPackService AddonPackServiceInstance => _addonPackService;
     public UltimateAsiLoaderService UalServiceInstance => _ualService;
     public SettingsViewModel Settings => _settingsViewModel;
-    /// <summary>True when the user has selected the Nightly ReShade build channel.</summary>
-    public bool IsReShadeNightly => string.Equals(_settingsViewModel.ReShadeChannel, "Nightly", StringComparison.OrdinalIgnoreCase);
     public FilterViewModel Filter => _filterViewModel;
     public IGameNameService GameNameServiceInstance => _gameNameService;
     public RemoteManifest? Manifest => _manifest;
@@ -100,7 +98,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private AppPage currentPage = AppPage.GameView;
     [ObservableProperty] private GameCardViewModel? selectedGame;
     [ObservableProperty] private bool hasUpdatesAvailable;
-    [ObservableProperty] private ViewLayout _currentViewLayout = ViewLayout.Detail;
 
     /// <summary>List of new wiki mods detected since last dismiss.</summary>
     [ObservableProperty] private List<string> _newWikiMods = new();
@@ -128,16 +125,6 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnNewLumaModsChanged(List<string> value)
         => OnPropertyChanged(nameof(NewWikiModsButtonVisibility));
-
-    public Visibility DetailPanelVisibility => Visibility.Visible;
-
-    public Visibility DetailOrCompactVisibility => Visibility.Visible;
-
-    partial void OnCurrentViewLayoutChanged(ViewLayout value)
-    {
-        OnPropertyChanged(nameof(DetailPanelVisibility));
-        OnPropertyChanged(nameof(DetailOrCompactVisibility));
-    }
 
     /// <summary>
     /// Raised when an install would overwrite a dxgi.dll that RDXC cannot identify
@@ -833,6 +820,8 @@ public partial class MainViewModel : ObservableObject
         _optiScalerService = optiScalerService;
         // Old nightly builds are removed after a new one downloads when the setting is on
         _optiScalerService.NightlyCleanupKeepProvider = NightlyBuildsToKeep;
+        // Hidden games are left alone by the OptiPatcher sync
+        _optiScalerService.HiddenGamePathsProvider = HiddenInstallPaths;
         // OptiScaler installs / updates deploy the NR runtime picked in the game's ⚙
         OptiScalerService.NrRuntimeProvider = c => GetOsNrRuntime(c.GameName, c.Source ?? "");
         _dxvkService = dxvkService;

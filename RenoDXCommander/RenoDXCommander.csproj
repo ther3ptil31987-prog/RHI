@@ -26,7 +26,7 @@
     <!-- Beta builds: set the beta number here (1, 2, ...) and keep the version numbers above at the
          coming release's (2.9.5.0 for every 2.9.5 beta). Empty = a release. Shown as "2.9.5 beta 1".
          The 4th number is a real version: 2.9.5.1 is a hotfix after 2.9.5. See docs/beta-channel.md. -->
-    <RhiBeta>2</RhiBeta>
+    <RhiBeta>4</RhiBeta>
     <InformationalVersion Condition="'$(RhiBeta)' == ''">$(AssemblyVersion)</InformationalVersion>
     <InformationalVersion Condition="'$(RhiBeta)' != ''">$(AssemblyVersion)-beta.$(RhiBeta)</InformationalVersion>
     <!-- Keep the label clean (no "+<commit hash>" added by the SDK) -->
@@ -39,13 +39,6 @@
     </AssemblyAttribute>
   </ItemGroup>
 
-  <ItemGroup>
-    <Content Remove="Assets\manifest.json" />
-    <!-- Exclude backup files from XAML compilation -->
-    <None Remove="original\**" />
-    <Page Remove="original\**" />
-    <Compile Remove="original\**" />
-  </ItemGroup>
   <ItemGroup>
     <Content Include="icon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -138,22 +131,22 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="OptiScaler.nvidia.ini">
+    <None Include="OptiScaler.nvidia.ini">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-    </Content>
-    <Content Include="OptiScaler.amd-dlss.ini">
+    </None>
+    <None Include="OptiScaler.amd-dlss.ini">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-    </Content>
+    </None>
     <None Include="OptiScaler.amd-nodlss.ini">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </None>
-    <Content Include="OptiScaler_nightly.nvidia.ini">
+    <None Include="OptiScaler_nightly.nvidia.ini">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-    </Content>
+    </None>
     <None Include="OptiScaler_nightly.amd-dlss.ini">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
