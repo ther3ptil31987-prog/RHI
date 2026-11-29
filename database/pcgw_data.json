@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "game_count": 56172,
-  "generated": "2026-11-28T13:18:50Z",
+  "game_count": 56185,
+  "generated": "2026-11-29T13:19:50Z",
   "name_overrides": {
     "ACE COMBAT 8: WINGS OF THEVE": "Ace Combat 8: Wings of Theve",
     "AFOP": "Avatar: Frontiers of Pandora",
@@ -1729,6 +1729,7 @@
       "steam_appid": 2784470,
       "opengl": true,
       "config_path": "%USERPROFILE%\\AppData\\LocalLow\\SadSocket\\9Kings",
+      "config_path_xbox": "%LOCALAPPDATA%\\Packages\\HoodedHorse.9Kings_znaey1dw2bdpr\\Settings",
       "engine": "Unity"
     },
     "9 Monkeys of Shaolin": {
@@ -24854,6 +24855,7 @@
     "Budo War Girl: Maid of Desire": {
       "steam_appid": 1212600
     },
+    "Budokan: The Martial Spirit": {},
     "Buff Knight Advanced": {
       "steam_appid": 385440
     },
@@ -33659,6 +33661,7 @@
     "Command & Conquer: Red Alert 3": {
       "steam_appid": 17480,
       "dx9": true,
+      "opengl": true,
       "config_path": "%APPDATA%\\Red Alert 3\\Profiles\\<user-id>\\",
       "engine": "SAGE 2.0"
     },
@@ -35070,6 +35073,10 @@
     },
     "Cosmic Sugar VR": {
       "steam_appid": 559010
+    },
+    "Cosmic Supremacy": {
+      "dx9": true,
+      "config_path": "HKEY_CURRENT_USER\\Software\\CosmicSupremacy\\"
     },
     "Cosmic Top Secret": {
       "steam_appid": 785100,
@@ -51762,6 +51769,7 @@
     "E.T.: Interplanetary Mission": {},
     "E.Y.E: Divine Cybermancy": {
       "steam_appid": 91700,
+      "dx9": true,
       "config_path": "<path-to-game>\\EYE\\cfg\\",
       "engine": "Source"
     },
@@ -62169,6 +62177,7 @@
     "Flashback 2": {
       "steam_appid": 2008420,
       "dx11": true,
+      "config_path": "HKEY_CURRENT_USER\\Software\\Microids\\Flashback 2",
       "engine": "Unity"
     },
     "Flashback: The Quest for Identity": {},
@@ -127371,6 +127380,7 @@
     },
     "Pro Pinball: Big Race USA": {},
     "Pro Pinball: Fantastic Journey": {},
+    "Pro Pinball: The Web": {},
     "Pro Pinball: Timeshock!": {},
     "Pro Rally 2001": {
       "config_path": "<path-to-game>\\Data\\Save\\proRally.cfg"
@@ -130299,6 +130309,10 @@
     "Quiet Godo": {
       "steam_appid": 1455380,
       "engine": "Unreal Engine 4"
+    },
+    "Quiet Rehabilitation": {
+      "steam_appid": 1420310,
+      "engine": "Source"
     },
     "Quiet Sleep": {
       "steam_appid": 1061240
@@ -138844,6 +138858,9 @@
       "config_path": "%USERPROFILE%\\AppData\\LocalLow\\Airship Syndicate\\Ruined King\\<user-id>",
       "engine": "Unity"
     },
+    "Ruined Nurse": {
+      "steam_appid": 2785280
+    },
     "Ruiner": {
       "steam_appid": 464060,
       "dx11": true,
@@ -146505,7 +146522,9 @@
       "dx12": true,
       "engine": "Unreal Engine 5"
     },
-    "Silkolene Honda Motocross GP": {},
+    "Silkolene Honda Motocross GP": {
+      "config_path": "HKEY_CURRENT_USER\\SOFTWARE\\The Dawn Interactive\\Sikolene Honda Motocross GP\\1.00"
+    },
     "Silkroad Online": {},
     "Silly Polly Beast": {
       "steam_appid": 1598780,
@@ -154690,6 +154709,9 @@
       "steam_appid": 4320,
       "dx9": true
     },
+    "Star Trek Fleet Command": {
+      "engine": "Unity"
+    },
     "Star Trek Online": {
       "steam_appid": 9900,
       "dx11": true,
@@ -154750,6 +154772,7 @@
     "Star Trek: En Territoire Alien": {
       "steam_appid": 943630
     },
+    "Star Trek: First Contact": {},
     "Star Trek: Generations": {
       "config_path": "<path-to-game>\\Sgens.cfg"
     },
@@ -154826,9 +154849,11 @@
       "config_path": "<path-to-game>\\ShipMain\\PREFS.cxt",
       "engine": "Director"
     },
+    "Star Trek: Strategic Operations Simulator": {},
     "Star Trek: The Game Show": {
       "engine": "mTropolis"
     },
+    "Star Trek: The Kobayashi Alternative": {},
     "Star Trek: The Next Generation - Birth of the Federation": {
       "config_path": "<path-to-game>\\stbof.ini"
     },
@@ -154837,7 +154862,10 @@
       "config_path": "<path-to-game>\\System\\khg.ini",
       "engine": "Unreal Engine 1"
     },
+    "Star Trek: The Next Generation - The Transinium Challenge": {},
     "Star Trek: The Next Generation – A Final Unity": {},
+    "Star Trek: The Promethean Prophecy": {},
+    "Star Trek: The Rebel Universe": {},
     "Star Trek: Voyager - Across the Unknown": {
       "steam_appid": 2643390,
       "engine": "Unreal Engine 5"
@@ -155637,7 +155665,7 @@
     "Starship Troopers: Extermination": {
       "steam_appid": 1268750,
       "dx12": true,
-      "config_path": "%LOCALAPPDATA%\\Yakisoba\\Saved\\Config\\Windows\\",
+      "config_path": "%LOCALAPPDATA%\\Yakisoba\\Saved\\Config\\Windows",
       "engine": "Unreal Engine 5"
     },
     "Starship Troopers: Terran Ascendancy": {},
@@ -160215,6 +160243,9 @@
     "SuperChix 76": {},
     "SuperCluster: Void": {
       "steam_appid": 610740
+    },
+    "Supercross Kings": {
+      "config_path": "HKEY_CURRENT_USER\\SOFTWARE\\The Dawn Interactive\\Supercross Kings\\1.00"
     },
     "Superdimension Neptune VS Sega Hard Girls": {
       "steam_appid": 571530,
@@ -192371,7 +192402,7 @@
     },
     "Wigmund. The Return of the Hidden Knights": {
       "steam_appid": 1164690,
-      "config_path": "%LOCALAPPDATA%\\RPG\\Saved\\SaveGames\\",
+      "config_path": "%LOCALAPPDATA%\\RPG\\Saved\\SaveGames",
       "engine": "Unreal Engine 4"
     },
     "Wik and the Fable of Souls": {
