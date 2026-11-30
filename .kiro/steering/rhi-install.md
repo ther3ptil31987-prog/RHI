@@ -140,7 +140,8 @@ fileMatchPattern: "*Install*,*Update*,*Orchestration*"
 
 ### Luma
 - `LumaService.InstallFromArchiveAsync` — handles zip/7z
-- ReShade DLLs in the archive are skipped and the archive install never writes `dxgi.dll`: `ApplyLumaPostInstallAsync` installs ReShade through `InstallReShadeInternalAsync` (foreign-DLL prompt + backup). Until Nov 2026 it copied staged ReShade over `dxgi.dll` unguarded, replacing OptiScaler / DXVK / Special K / ENB
+- **Standalone Luma** (Luma 2 builds, dxgi.dll = Luma, ReShade beside it as ReShade64/32.dll): see "Standalone Luma" in rhi-reshade.md and `docs/luma-standalone-plan.md`.
+- Add-on format: ReShade DLLs in the archive are skipped and the archive install never writes `dxgi.dll`: `ApplyLumaPostInstallAsync` installs ReShade through `InstallReShadeInternalAsync` (foreign-DLL prompt + backup). Until Nov 2026 it copied staged ReShade over `dxgi.dll` unguarded, replacing OptiScaler / DXVK / Special K / ENB
 - Shaders deployed via `SyncGameFolder` (respects shader selection)
 - `skipWarning` parameter: no `[RelayCommand]` (generator doesn't support optional params)
 
@@ -150,6 +151,7 @@ fileMatchPattern: "*Install*,*Update*,*Orchestration*"
 - Early return paths in `DeployAddonsForCard` must also call the INI method
 
 ## Update Check Logic
+- **Never go back to an older release on its own** (30 Nov 2026, user decision "ask first, all components"): an author pulling a release (deleted, or turned into a pre-release) makes GitHub's `/releases/latest` go back, and checks that compared `staged != latest` pushed the older build into games as an update (FrameWarp 2.5.0 -> 2.4.0, 29 Nov). Every update check asks `PulledReleases.Holds(componentName, current, latest)` (`Services/PulledReleases.cs`, order from `Services/ReleaseVersions.cs`, tests `PulledReleasesTests`) before treating latest as an update: true = latest is known older and the user hasn't chosen Roll back, so stay. Unknown order (hashes, words) never holds. A new pull shows a status bar message and a notice at the top of Component Updates (`UpdateLogWindow.BuildPulledNotices`) with Roll back to <latest> (`RollBackRequested` -> `MainViewModel.RunPeriodicUpdateCheckNow`: the periodic pass runs at once) / Keep <current> (quiet until the author's latest changes). Decisions in `%LocalAppData%\RHI\pulled_releases.json`. Component name = the `UpdateHistory.Record` display name. **A new component's update check must call it too.** Not wired: RenoDX snapshots (hash), the DLSS manifest (curated), Nexus.
 - **GitHub answers are gzipped** (Nov 2026 audit N3): `GitHubETagCache.FetchAsync` sends `Accept-Encoding: gzip` and decompresses in `ReadBodyAsync`, for its own requests only (the shared client must not decompress: size checks rely on `Content-Length`). ETags are saved whole with `W/` (GitHub marks compressed answers weak) and sent back through `ParseETag`, or 304s stop matching.
 
 ### RenoDX Updates
@@ -268,6 +270,7 @@ Any future per-game toggle fields must also be preserved here.
 - **Fixed path `%LocalAppData%\RHI\zerohook\ZeroHook.exe`, never versioned**: run as the exe, ZeroHook's Auto-Run task (`ZeroHook_AutoBlock`, highest privileges, at logon) points straight at the exe it was run from. Purge Staging Files excludes the folder. Not in backups.
 - `releases/latest` only (the list isn't in date order; tags like `v.1.0.6`: `NormaliseTag`). Download to `.tmp`, checked against the asset's `size` and `digest` (`sha256:`), then moved over the exe. Silent update at launch and in the periodic check, only once downloaded and never while a ZeroHook process from our path runs (an unreadable path counts as running).
 - Launch = ShellExecute (UAC prompt unless Admin Mode; cancel 1223 = no message). Remove refuses while it runs, while Auto-Run points at our exe, and when the task can't be read (`schtasks /Query /XML`; a failed query is decided by `System32\Tasks\ZeroHook_AutoBlock` existing, readable without admin, not by the localised error text). Deletes only RHI's files.
+- **Automatic updates off by default** (v2.9.7, user decision 30 Nov 2026: ZeroHook has its own updater now and RHI replacing the script could interfere): `Settings.ZeroHookAutoUpdate` (key `ZeroHookAutoUpdate`, default false), set in the row's ⚙ (`ShowZeroHookCogAsync`: Automatic updates Off / On + Update now). Launch / periodic go through `MainViewModel.UpdateZeroHookIfEnabledAsync`: on = `UpdateIfNewerAsync`, off = only `CheckLegacyExeAsync` (old exe clean-up, no network). The "silent update at launch" notes above apply only when it's on.
 - Blocking `nvspcap64.dll` turns off NVIDIA's overlay, so most likely RHI's RTX HDR too (the row says so; untested).
 
 ## Removed games

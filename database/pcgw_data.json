@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "game_count": 56185,
-  "generated": "2026-11-29T13:19:50Z",
+  "game_count": 56203,
+  "generated": "2026-11-30T13:20:54Z",
   "name_overrides": {
     "ACE COMBAT 8: WINGS OF THEVE": "Ace Combat 8: Wings of Theve",
     "AFOP": "Avatar: Frontiers of Pandora",
@@ -100,6 +100,7 @@
       "dx11": true,
       "engine": "Unity"
     },
+    "'Nam 1965-1975": {},
     "(Buried Tapes) The Cleaner": {
       "steam_appid": 3949740,
       "dx11": true,
@@ -5284,6 +5285,8 @@
     "Age of Rivals": {
       "steam_appid": 597970
     },
+    "Age of Sail": {},
+    "Age of Sail II": {},
     "Age of Seas": {
       "steam_appid": 725870
     },
@@ -8432,7 +8435,7 @@
     },
     "Ancestors: The Humankind Odyssey": {
       "steam_appid": 536270,
-      "config_path": "%LOCALAPPDATA%\\Ancestors\\Saved\\SaveGames\\",
+      "config_path": "%LOCALAPPDATA%\\Ancestors\\Saved\\SaveGames\\System.sav, %LOCALAPPDATA%\\Ancestors\\Saved\\Config\\WindowsNoEditor\\",
       "engine": "Unreal Engine 4"
     },
     "Ancestory": {
@@ -16618,6 +16621,7 @@
     "Battle Realms": {
       "steam_appid": 1025600,
       "dx9": true,
+      "dx11": true,
       "config_path": "<path-to-game>\\Battle_Realms.ini"
     },
     "Battle Riders": {
@@ -31197,6 +31201,7 @@
     "Cirrata": {
       "steam_appid": 1183270
     },
+    "Cisco Heat": {},
     "Citadale - The Ancestral Strain": {
       "steam_appid": 963170
     },
@@ -52237,6 +52242,7 @@
       "steam_appid": 961450
     },
     "Echelon": {},
+    "Echelon (1998)": {},
     "Echelon (2001)": {
       "steam_appid": 311080,
       "config_path": "<path-to-game>\\Data\\Configs.cfg"
@@ -57528,6 +57534,7 @@
     },
     "Extreme Tactics": {},
     "Extreme Tennis": {},
+    "Extreme Trial Motocross": {},
     "Extreme Truck Simulator": {
       "steam_appid": 1020600
     },
@@ -84554,6 +84561,7 @@
     "International Basketball Manager": {
       "steam_appid": 854890
     },
+    "International Cue Club": {},
     "International Golf Pro": {
       "engine": "RenderWare"
     },
@@ -92887,6 +92895,9 @@
     "Leaden Sky: Nightmares": {
       "steam_appid": 2766220
     },
+    "Leaderboard Golf": {
+      "engine": "RenderWare"
+    },
     "Leadfoot: Stadium Off-Road Racing": {},
     "Leaf": {
       "steam_appid": 1048960
@@ -93777,6 +93788,7 @@
     "Lego The Hobbit": {
       "steam_appid": 285160,
       "dx9": true,
+      "dx11": true,
       "config_path": "%APPDATA%\\Warner Bros. Interactive Entertainment\\LEGO The Hobbit\\pcconfig.txt",
       "engine": "Nu2"
     },
@@ -105280,6 +105292,7 @@
     "Minotaur's Maze": {
       "steam_appid": 531080
     },
+    "Minotaur: The Labyrinths of Crete": {},
     "Minskies: The Abduction": {
       "steam_appid": 1028480
     },
@@ -129859,6 +129872,10 @@
       "config_path": "<path-to-game>\\base\\DoomConfig.cfg, %APPDATA%\\BlendoGames\\Quadrilateral Cowboy\\base\\DoomConfig.cfg",
       "engine": "id Tech 4"
     },
+    "Quadrillion Carrots": {
+      "steam_appid": 5152560,
+      "engine": "Unity"
+    },
     "Quake": {
       "steam_appid": 2310,
       "opengl": true,
@@ -130102,7 +130119,8 @@
     },
     "Queen's Domain": {
       "steam_appid": 1799840,
-      "config_path": "%LOCALAPPDATA%\\QueensDomain\\Saved\\Config\\WindowsNoEditor\\"
+      "config_path": "%LOCALAPPDATA%\\QueensDomain\\Saved\\Config\\WindowsNoEditor\\",
+      "engine": "Unreal Engine 4"
     },
     "Queen's Garden: Halloween": {
       "steam_appid": 726100
@@ -144839,6 +144857,9 @@
       "dx12": true,
       "engine": "Unreal Engine 5"
     },
+    "SHE: Seraphim Helix Experiment": {
+      "steam_appid": 4686060
+    },
     "Sheaf - Together EP": {
       "steam_appid": 1072530
     },
@@ -159007,6 +159028,7 @@
     },
     "Super Bernie World": {
       "steam_appid": 1258040,
+      "dx11": true,
       "opengl": true,
       "config_path": "%APPDATA%\\KitsuneGames",
       "engine": "FNA"
@@ -161093,6 +161115,7 @@
     "Swaps and Traps": {
       "steam_appid": 670610
     },
+    "Swarm": {},
     "Swarm Arena": {
       "steam_appid": 46600
     },
@@ -162408,6 +162431,14 @@
     },
     "Take Thy Throne": {
       "steam_appid": 491260
+    },
+    "Take-out Weight Curling": {
+      "config_path": "<path-to-game>\\Data\\index.twc, <path-to-game>\\Data\\options.twc",
+      "engine": "Gamestudio"
+    },
+    "Take-Out Weight Curling 2": {
+      "config_path": "<path-to-game>\\Data\\options.twc",
+      "engine": "Gamestudio"
     },
     "Takeda": {},
     "Takedown: Red Sabre": {
@@ -168681,6 +168712,8 @@
     "The Golf Club VR": {
       "steam_appid": 489600
     },
+    "The Golf Pro": {},
+    "The Golf Pro 2": {},
     "The Golf Pro 2: Wentworth Edition": {},
     "The Good Life": {
       "steam_appid": 293340,
@@ -175910,7 +175943,10 @@
       "steam_appid": 432150,
       "engine": "Unity"
     },
-    "They Came From the Skies": {},
+    "They Came From the Skies": {
+      "dx9": true,
+      "engine": "Lazzaro"
+    },
     "They Came From the Sky": {
       "steam_appid": 1066940
     },
@@ -185852,6 +185888,10 @@
       "steam_appid": 785850,
       "engine": "Unity"
     },
+    "Valthirian Arc: Hero School Story 2": {
+      "steam_appid": 1453640,
+      "engine": "Unreal Engine 4"
+    },
     "Valzar": {
       "steam_appid": 405810
     },
@@ -195175,6 +195215,10 @@
     "WWF Panda Junior": {},
     "WWF Raw": {},
     "WWF WrestleMania: The Arcade Game": {},
+    "WWI: Aces of the Sky": {
+      "dx9": true,
+      "engine": "Lazzaro"
+    },
     "WWII - TD": {
       "steam_appid": 913960
     },

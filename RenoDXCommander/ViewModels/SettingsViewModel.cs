@@ -39,6 +39,12 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _colorTheme = "Default";
     /// <summary>Colours picked for the Custom theme ("Background=#RRGGBB;Panel=…"). Empty = not set yet.</summary>
     [ObservableProperty] private string _customThemeColors = "";
+    /// <summary>Standalone Luma (Settings › Luma): install ReShade beside Luma as ReShade64.dll / ReShade32.dll. Default on.</summary>
+    public bool LumaInstallsReShade { get; set; } = true;
+    /// <summary>Standalone Luma menu key ([Luma] OverlayKey in Luma.toml, a Win32 virtual-key code). 0 = Luma's default (Insert).</summary>
+    public int LumaMenuKey { get; set; }
+    /// <summary>Named saved themes (Settings › Appearance › Saved themes), each a copy of Custom colours.</summary>
+    public List<RenoDXCommander.Services.SavedTheme> SavedThemes { get; set; } = new();
     [ObservableProperty] private bool _osDlssInputs = true;
     [ObservableProperty] private bool _osFirstTimeWarningDismissed;
     [ObservableProperty] private bool _perGameScreenshotFolders;
@@ -142,6 +148,8 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _limiterTurnsOffDriverFps = true;
     /// <summary>Spotlight: show the selected Steam game's achievements (opt-in, Settings › Achievements).</summary>
     [ObservableProperty] private bool _steamAchievements;
+    /// <summary>Experimental › ZeroHook ⚙: RHI updates its downloaded ZeroHook script (off by default: ZeroHook updates itself).</summary>
+    [ObservableProperty] private bool _zeroHookAutoUpdate;
     [ObservableProperty] private bool _useSteamLibraryArt = true;   // Spotlight: the art set in the user's Steam library
     [ObservableProperty] private bool _autoSteamGridDbArt = true;   // Spotlight: SteamGridDB's top image when Steam has none (needs a key)
     /// <summary>Spotlight: show the selected Xbox game's achievements (opt-in, Settings › Achievements).</summary>
@@ -420,6 +428,8 @@ public partial class SettingsViewModel : ObservableObject
                 apply(hsfKey);
         if (s.TryGetValue("UpliftEnableKey", out var upKeyVal) && int.TryParse(upKeyVal, out var upKey) && upKey is >= 0 and <= 255)
             UpliftEnableKey = upKey;
+        if (s.TryGetValue("LumaInstallsReShade", out var lirVal)) LumaInstallsReShade = lirVal != "false"; // default true
+        if (s.TryGetValue("LumaMenuKey", out var lmkVal) && int.TryParse(lmkVal, out var lmk) && lmk is >= 0 and <= 254) LumaMenuKey = lmk;
 
         if (s.TryGetValue("SourceEngineNoticeDismissed", out var sendVal))
             SourceEngineNoticeDismissed = sendVal == "true";
@@ -510,6 +520,7 @@ public partial class SettingsViewModel : ObservableObject
         if (s.TryGetValue("MinimiseWhileGameRuns", out var mwgVal)) MinimiseWhileGameRuns = mwgVal == "true"; // default false
         if (s.TryGetValue("LimiterTurnsOffDriverFps", out var ltoVal)) LimiterTurnsOffDriverFps = ltoVal != "false"; // default true
         if (s.TryGetValue("SteamAchievements", out var saVal)) SteamAchievements = saVal == "true"; // default false (opt-in)
+        if (s.TryGetValue("ZeroHookAutoUpdate", out var zhuVal)) ZeroHookAutoUpdate = zhuVal == "true"; // default false (ZeroHook updates itself)
         if (s.TryGetValue("UseSteamLibraryArt", out var slaVal)) UseSteamLibraryArt = slaVal != "false"; // default true
         if (s.TryGetValue("AutoSteamGridDbArt", out var asgVal)) AutoSteamGridDbArt = asgVal != "false"; // default true
         if (s.TryGetValue("XboxAchievements", out var xaVal)) XboxAchievements = xaVal == "true"; // default false (opt-in)
@@ -532,6 +543,7 @@ public partial class SettingsViewModel : ObservableObject
         if (s.TryGetValue("PatchNotesNavHidden", out var pnhVal)) PatchNotesNavHidden = pnhVal == "true";
         if (s.TryGetValue("ColorTheme", out var ctVal) && !string.IsNullOrWhiteSpace(ctVal)) ColorTheme = ctVal;
         if (s.TryGetValue("CustomThemeColors", out var cthVal)) CustomThemeColors = cthVal ?? "";
+        if (s.TryGetValue("SavedThemes", out var svtVal)) SavedThemes = RenoDXCommander.Services.SavedThemes.Parse(svtVal);
         if (s.TryGetValue("TopBarScale", out var tbsVal) && int.TryParse(tbsVal, out var tbs)) TopBarScale = Math.Clamp(tbs, 50, 200);
         if (s.TryGetValue("GameListScale", out var glsVal) && int.TryParse(glsVal, out var gls)) GameListScale = Math.Clamp(gls, 50, 200);
         if (s.TryGetValue("SpotlightCoverScale", out var scsVal) && double.TryParse(scsVal, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scs) && scs > 0) SpotlightCoverScale = scs;
@@ -681,6 +693,8 @@ public partial class SettingsViewModel : ObservableObject
         s["Dlssg2030ClosedSourceDismissed"] = Dlssg2030ClosedSourceDismissed ? "true" : "false";
         s["AnrFgClosedSourceDismissed"] = AnrFgClosedSourceDismissed ? "true" : "false";
         s["UpliftEnableKey"] = UpliftEnableKey.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        s["LumaInstallsReShade"] = LumaInstallsReShade ? "true" : "false";
+        s["LumaMenuKey"] = LumaMenuKey.ToString(System.Globalization.CultureInfo.InvariantCulture);
         s["HsfFrameGenKey"] = HsfFrameGenKey.ToString(System.Globalization.CultureInfo.InvariantCulture);
         s["HsfMfgKey"] = HsfMfgKey.ToString(System.Globalization.CultureInfo.InvariantCulture);
         s["HsfOsdKey"] = HsfOsdKey.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -732,6 +746,7 @@ public partial class SettingsViewModel : ObservableObject
         s["MinimiseWhileGameRuns"] = MinimiseWhileGameRuns ? "true" : "false";
         s["LimiterTurnsOffDriverFps"] = LimiterTurnsOffDriverFps ? "true" : "false";
         s["SteamAchievements"] = SteamAchievements ? "true" : "false";
+        s["ZeroHookAutoUpdate"] = ZeroHookAutoUpdate ? "true" : "false";
         s["UseSteamLibraryArt"] = UseSteamLibraryArt ? "true" : "false";
         s["AutoSteamGridDbArt"] = AutoSteamGridDbArt ? "true" : "false";
         s["XboxAchievements"] = XboxAchievements ? "true" : "false";
@@ -753,6 +768,7 @@ public partial class SettingsViewModel : ObservableObject
         s["SpotlightCoverScale"] = SpotlightCoverScale.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
         s["ColorTheme"] = ColorTheme;
         s["CustomThemeColors"] = CustomThemeColors;
+        s["SavedThemes"] = RenoDXCommander.Services.SavedThemes.Serialize(SavedThemes);
         s["TopBarScale"] = TopBarScale.ToString(System.Globalization.CultureInfo.InvariantCulture);
         s["GameListScale"] = GameListScale.ToString(System.Globalization.CultureInfo.InvariantCulture);
         s["CloseToTray"] = CloseToTray ? "true" : "false";
